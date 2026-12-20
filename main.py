@@ -1,20 +1,48 @@
-"""Entry for make.fun bounty: One Packet, One Genius Upgrade
+"""Entry for make.fun bounty: One Packet, One Genius Upgrade.
+
+The bounty asks for one sentence that upgrades a packet of instant
+noodles. The gate accepts one line of 1 to 180 characters in
+/output/entry.txt.
+
+Bounty page:
 https://make.fun/bounty/u-bryanphan-one-packet-one-genius-upgrade-2ed9c040
-Writes the one-line entry to /output/entry.txt (gate: one sentence, 1-180 characters).
 """
+
 import os
 
-ENTRY = "Crush the noodles, toast the seasoning in a dry pan for 20 seconds, then add half the water and a spoon of peanut butter — suddenly it's a $12 noodle-bar bowl."
+ENTRY = (
+    "Crush the noodles, toast the seasoning in a dry pan for 20 seconds, "
+    "then add half the water and a spoon of peanut butter — suddenly "
+    "it's a $12 noodle-bar bowl."
+)
 
-assert 1 <= len(ENTRY) <= 180, "entry must fit the 1-180 character gate"
-assert "\n" not in ENTRY, "entry must stay on a single line"
+
+def check_entry(text: str) -> str:
+    """Return the entry after checking it against the gate rules."""
+    cleaned = text.strip()
+    if not 1 <= len(cleaned) <= 180:
+        raise ValueError("entry must be 1-180 characters long")
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("entry must stay on a single line")
+    if not cleaned:
+        raise ValueError("entry must not be only white space")
+    return cleaned
+
+
+def output_path() -> str:
+    """Pick the sandbox output directory, or a local one for testing."""
+    if os.path.isdir("/output"):
+        return os.path.join("/output", "entry.txt")
+    os.makedirs("output", exist_ok=True)
+    return os.path.join("output", "entry.txt")
 
 
 def main() -> None:
-    out_dir = "/output" if os.path.isdir("/output") else "output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY.strip())
+    entry = check_entry(ENTRY)
+    assert len(entry) == 159
+    path = output_path()
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(entry)
 
 
 if __name__ == "__main__":
